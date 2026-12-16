@@ -1,4 +1,6 @@
+/* The shared look of the tools: colors, type, spacing, shape and control sizes. */
 :root {
+  /* Colors */
   --page: #fff;
   --text: #111;
   --muted: #4b5563;
@@ -10,9 +12,35 @@
   --accent-soft: #ccebe6;
   --warning-fill: #fef3c7;
   --warning-text: #713f12;
-  --space: 2rem;
+
+  /* Type */
+  --font: system-ui, sans-serif;
+  --size-tag: 0.75rem;
+  --size-small: 0.875rem;
+  --size-body: 1rem;
+  --size-large: 1.25rem; /* Header and card titles */
+  --size-title: 1.5rem;
+  --weight-light: 300;
+  --weight-strong: 600;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-8: 2rem;
+  --gutter: 2rem; /* Left and right edge of the page */
+  --text-width: 42rem;
+
+  /* Shape and controls */
+  --radius-card: 0.25rem;
+  --radius: 0.5rem;
+  --control: 2.5rem;
+  --control-large: 2.75rem;
+
   color-scheme: light;
-  font: 16px/1.5 system-ui, sans-serif;
+  font: var(--size-body) / 1.5 var(--font);
   color: var(--text);
   background: var(--page);
 }
@@ -67,12 +95,11 @@ fieldset {
   border: 0;
 }
 h1 {
-  font-size: 1.5rem;
+  font-size: var(--size-title);
   line-height: 1.25;
-  outline: none;
 }
 h2 {
-  font-size: 1rem;
+  font-size: var(--size-body);
 }
 a {
   color: inherit;
@@ -86,6 +113,10 @@ input {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+/* A script moves the focus to the title of a view. It is not a control, so it needs no ring. */
+h1:focus-visible {
+  outline: none;
 }
 .sr-only {
   position: absolute;
@@ -101,17 +132,17 @@ input {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0 var(--space);
-  padding: 0.5rem 0;
+  gap: var(--space-2);
+  margin: 0 var(--gutter);
+  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--line);
 }
 .header nav {
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.5rem;
-  font-size: 1.25rem;
-  font-weight: 300;
+  column-gap: var(--space-2);
+  font-size: var(--size-large);
+  font-weight: var(--weight-light);
 }
 .header nav a {
   text-decoration: none;
@@ -124,7 +155,7 @@ input {
 }
 .header-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .icon {
   width: 1.25rem;
@@ -141,12 +172,12 @@ input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0 1rem;
+  min-height: var(--control-large);
+  padding: 0 var(--space-4);
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--fill);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   text-decoration: none;
   cursor: pointer;
 }
@@ -155,12 +186,12 @@ input {
   background: var(--fill-hover);
 }
 .icon-button {
-  width: 2.5rem;
-  min-height: 2.5rem;
+  width: var(--control);
+  min-height: var(--control);
   padding: 0;
 }
 .button.square {
-  width: 2.75rem;
+  width: var(--control-large);
   padding: 0;
 }
 .button.primary {
@@ -176,29 +207,29 @@ input {
   border: 0;
   background: none;
   text-decoration: underline;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   cursor: pointer;
 }
 .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 .choices legend {
   padding: 0;
-  margin-bottom: 0.25rem;
-  font-weight: 600;
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-strong);
 }
 .choices > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .choices label {
   position: relative;
@@ -214,9 +245,9 @@ input {
 .choices span {
   display: flex;
   align-items: center;
-  min-height: 2.5rem;
+  min-height: var(--control);
   padding: 0 0.875rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   border: 1px solid transparent;
   background: var(--fill);
 }
@@ -226,7 +257,7 @@ input {
 .choices input:checked + span {
   border-color: var(--accent);
   background: var(--accent-soft);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 .choices input:focus-visible + span {
   outline: 2px solid var(--accent);
@@ -235,14 +266,14 @@ input {
 .field {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .field input {
   width: 5rem;
-  min-height: 2.5rem;
+  min-height: var(--control);
   padding: 0 0.625rem;
   border: 1px solid var(--line-strong);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--page);
 }
 .field.wide input {
@@ -254,7 +285,7 @@ input {
 form .row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 0.75rem 2rem;
+  gap: var(--space-3) var(--space-8);
 }
 form .row .field {
   justify-content: space-between;
@@ -263,7 +294,7 @@ form .row .field {
   display: grid;
   grid-template-columns: 5.5rem 1fr 3rem;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-height: 2rem;
 }
 .volume input {
@@ -273,7 +304,7 @@ form .row .field {
 .check {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-height: 2rem;
 }
 .check input {
@@ -282,23 +313,23 @@ form .row .field {
   accent-color: var(--accent);
 }
 summary {
-  padding: 0.5rem 0;
-  font-weight: 600;
+  padding: var(--space-2) 0;
+  font-weight: var(--weight-strong);
   cursor: pointer;
 }
 
 /* Text blocks */
 .help {
-  font-size: 0.875rem;
+  font-size: var(--size-small);
   color: var(--muted);
 }
 .note,
 .warning {
-  max-width: 42rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  max-width: var(--text-width);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
   border: 1px solid var(--line);
-  font-size: 0.875rem;
+  font-size: var(--size-small);
 }
 .warning {
   border-color: transparent;
@@ -309,22 +340,22 @@ summary {
 .intro {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  max-width: 42rem;
+  gap: var(--space-2);
+  max-width: var(--text-width);
 }
 .prose h2:not(:first-child),
 .prose .note {
-  margin-top: 1rem;
+  margin-top: var(--space-4);
 }
 .prose ol {
   padding-left: 1.25rem;
 }
 .prose li + li {
-  margin-top: 0.25rem;
+  margin-top: var(--space-1);
 }
 .sources {
   list-style: none;
-  font-size: 0.875rem;
+  font-size: var(--size-small);
 }
 .sources span {
   color: var(--muted);
@@ -332,63 +363,63 @@ summary {
 
 /* Lists of patterns and sessions */
 main {
-  gap: 2rem;
-  padding: 1.5rem var(--space) 2.5rem;
+  gap: var(--space-8);
+  padding: 1.5rem var(--gutter) 2.5rem;
 }
 .section-title {
   display: flex;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--space-2);
 }
 .section-title span {
   color: var(--muted);
-  font-weight: 300;
+  font-weight: var(--weight-light);
 }
 .section-title h2 {
-  margin-right: 0.5rem;
-  padding-right: 0.5rem;
+  margin-right: var(--space-2);
+  padding-right: var(--space-2);
   border-right: 1px solid var(--line);
 }
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.5rem;
-  margin: 0.75rem 0;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
   list-style: none;
 }
 .card {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
   height: 100%;
-  padding: 0.75rem;
+  padding: var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-card);
   text-decoration: none;
 }
 .card:hover {
   border-color: var(--line-strong);
 }
 .card h3 {
-  font-size: 1.25rem;
+  font-size: var(--size-large);
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
 .card p {
-  font-size: 0.875rem;
+  font-size: var(--size-small);
 }
 .timing {
-  font-size: 0.875rem;
+  font-size: var(--size-small);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 .tag {
   align-self: flex-start;
   margin-top: auto;
-  padding: 0.125rem 0.5rem;
+  padding: 0.125rem var(--space-2);
   border-radius: 1rem;
   background: var(--warning-fill);
   color: var(--warning-text);
-  font-size: 0.75rem;
+  font-size: var(--size-tag);
 }
 .shape {
   display: block;
@@ -409,13 +440,13 @@ main {
 .history li {
   display: grid;
   grid-template-columns: 2fr 4rem 7rem 2fr;
-  gap: 0.25rem 1rem;
+  gap: var(--space-1) var(--space-4);
   padding: 0.625rem 0;
   border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
 }
 .history a {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   overflow-wrap: anywhere;
 }
 .history time {
@@ -425,20 +456,20 @@ main {
 /* Pattern */
 .back {
   align-self: flex-start;
-  font-size: 0.875rem;
+  font-size: var(--size-small);
   color: var(--muted);
 }
 .pattern {
-  gap: 1.25rem;
+  gap: var(--space-5);
 }
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  max-width: 42rem;
-  padding: 1rem;
+  gap: var(--space-5);
+  max-width: var(--text-width);
+  padding: var(--space-4);
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
 }
 @media (min-width: 64rem) {
   .app > .pattern {
@@ -464,8 +495,8 @@ main {
 .app > .session {
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding-block: 1rem;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
 }
 .guide {
   width: min(100%, 30rem, calc(100svh - 24rem));
@@ -514,12 +545,12 @@ main {
 .session-side {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
   width: min(100%, 26rem);
 }
 .session-side .row {
   justify-content: center;
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
 }
 .next {
   text-align: center;
@@ -545,8 +576,8 @@ progress::-moz-progress-bar {
 .session-count {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  font-size: 0.875rem;
+  gap: var(--space-4);
+  font-size: var(--size-small);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -562,7 +593,7 @@ progress::-moz-progress-bar {
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap: 1rem !important;
+  gap: var(--space-4) !important;
 }
 .finish .row {
   justify-content: center;
@@ -570,7 +601,7 @@ progress::-moz-progress-bar {
 
 @media (max-width: 40rem) {
   :root {
-    --space: 1rem;
+    --gutter: 1rem;
   }
   .header nav {
     font-size: 1.0625rem;
@@ -588,7 +619,7 @@ progress::-moz-progress-bar {
 @media (max-height: 30rem) and (orientation: landscape) {
   .app > .session {
     flex-direction: row;
-    gap: 2rem;
+    gap: var(--space-8);
   }
   .guide {
     width: calc(100svh - 10rem);
