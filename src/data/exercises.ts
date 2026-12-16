@@ -5,10 +5,10 @@ export const goals = ["calm", "focus", "sleep", "energy"] as const
 export type Goal = (typeof goals)[number]
 
 /**
- * A breathing pattern. To add one, add an object to `patterns` below.
- * tests/patterns.test.ts checks the rules that the types cannot express.
+ * A breathing exercise. To add one, add an object to `exercises` below.
+ * tests/exercises.test.ts checks the rules that the types cannot express.
  */
-export interface Pattern {
+export interface Exercise {
   /** Used in links and in saved data. Do not change it after a release. */
   id: string
   name: string
@@ -24,7 +24,7 @@ export interface Pattern {
   /** Steps in the imperative, one action each. */
   howTo: string[]
   feels: string
-  /** Who should avoid the pattern or ask a doctor first. */
+  /** Who should avoid the exercise or ask a doctor first. */
   avoid: string
   /** What studies show, with limits. Each claim needs a source in `sourceIds`. */
   evidence: string
@@ -38,7 +38,7 @@ const AVOID_HOLDS =
 const AVOID_SLOW =
   "Most healthy people can do this. Ask a doctor first if you are pregnant, or if you have a heart, lung or seizure condition. Stop if attention to your breath makes you more anxious."
 
-export const patterns: Pattern[] = [
+export const exercises: Exercise[] = [
   {
     id: "belly",
     name: "Belly breathing",
@@ -234,7 +234,7 @@ export const patterns: Pattern[] = [
     },
     defaultMinutes: 2,
     about:
-      "A popular bedtime pattern. One breath takes 19 seconds, so the pace is about three breaths a minute. Keep it short until you are used to the hold.",
+      "A popular exercise before bed. One breath takes 19 seconds, so the pace is about three breaths a minute. Keep it short until you are used to the hold.",
     howTo: [
       "Sit or lie down. Let the tip of your tongue rest behind your upper front teeth.",
       "Breathe in quietly through your nose for 4.",
@@ -262,7 +262,7 @@ export const patterns: Pattern[] = [
       ],
     },
     defaultMinutes: 10,
-    about: "Five breaths a minute with a long, easy exhale. It works well with your eyes closed and the tones or the voice on.",
+    about: "Five breaths a minute with a long, easy exhale. It works well with your eyes closed and the sound on.",
     howTo: [
       "Lie down and dim the screen.",
       "Breathe in through your nose for 4.",
@@ -385,5 +385,5 @@ export const patterns: Pattern[] = [
   },
 ]
 
-export const findPattern = (id: string) => patterns.find((pattern) => pattern.id === id)
-export const sourcesFor = (pattern: Pattern) => pattern.sourceIds.map((id) => sources[id])
+export const findExercise = (id: string) => exercises.find((exercise) => exercise.id === id)
+export const sourcesFor = (exercise: Exercise) => exercise.sourceIds.map((id) => sources[id])

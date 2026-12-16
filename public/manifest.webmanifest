@@ -1,7 +1,7 @@
 {
   "name": "Breathwork",
   "short_name": "Breathwork",
-  "description": "A breathing pacer for calm, focus, sleep and energy.",
+  "description": "Guided breathing exercises for calm, focus, sleep and energy.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

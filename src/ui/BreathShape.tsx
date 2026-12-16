@@ -1,12 +1,12 @@
 import { lungRange } from "../engine/lungs"
-import type { Pacing, PatternStep } from "../engine/types"
+import type { Pacing, BreathStep } from "../engine/types"
 
 const WIDTH = 200
 const HEIGHT = 40
 const SAMPLE_BREATHS = 6
 
-/** One cycle for a steady pattern, or a shortened round for a fast one. */
-const sample = (pacing: Pacing): PatternStep[] =>
+/** One cycle for a steady exercise, or a shortened round for a fast one. */
+const sample = (pacing: Pacing): BreathStep[] =>
   pacing.type === "cycle"
     ? pacing.steps
     : [
@@ -16,7 +16,7 @@ const sample = (pacing: Pacing): PatternStep[] =>
       ]
 
 /** A line that shows how full the lungs are over time. */
-export function PatternShape({ pacing }: { pacing: Pacing }) {
+export function BreathShape({ pacing }: { pacing: Pacing }) {
   const steps = sample(pacing).filter((step) => step.seconds > 0)
   const total = steps.reduce((sum, step) => sum + step.seconds, 0)
   const y = (level: number) => HEIGHT - 3 - level * (HEIGHT - 6)

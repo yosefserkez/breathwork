@@ -1,68 +1,82 @@
-import { useState } from "react"
-import { customTiming, customToPattern, type CustomPattern } from "../data/custom"
-import { patternLink } from "../data/links"
-import { goals, patterns, type Goal, type Pattern } from "../data/patterns"
-import { sources } from "../data/sources"
-import { formatClock } from "../engine/format"
-import type { HistoryEntry } from "../storage/store"
+import { customTiming, customToExercise, type CustomExercise } from "../data/custom"
+import { exercises, goals, type Exercise, type Goal } from "../data/exercises"
+import { exerciseLink, type ExerciseRoute } from "../data/links"
+import { formatDuration } from "../engine/format"
+import { buildTimeline } from "../engine/timeline"
+import type { Plan } from "../engine/types"
+import { BreathShape } from "../ui/BreathShape"
 import { Choices } from "../ui/Choices"
 import { Heading } from "../ui/Heading"
 import { Link } from "../ui/Link"
-import { PatternShape } from "../ui/PatternShape"
 import { SafetyNote } from "../ui/Safety"
-import { SourceList } from "../ui/SourceList"
+import { STRONG_WARNING_ID, StrongWarning } from "../ui/StrongWarning"
 
-const goalOptions = [
+const goalOptions: { value: Goal | "all"; label: string }[] = [
   { value: "all", label: "All" },
   ...goals.map((goal) => ({ value: goal, label: goal[0].toUpperCase() + goal.slice(1) })),
-] as const
+]
 
-function PatternCard({ pattern, custom }: { pattern: Pattern; custom?: CustomPattern }) {
+function ExerciseCard({ exercise, custom }: { exercise: Exercise; custom?: CustomExercise }) {
   return (
     <li>
-      <Link className="card" to={patternLink({ pattern, custom })}>
-        <h3>{pattern.name}</h3>
-        <span className="timing">{pattern.timing}</span>
-        <PatternShape pacing={pattern.pacing} />
-        <p>{pattern.summary}</p>
-        {pattern.strongWarning && <span className="tag">Read the warning first</span>}
+      <Link className="card" to={exerciseLink({ exercise, custom })}>
+        <h3>{exercise.name}</h3>
+        <span className="timing">{exercise.timing}</span>
+        <BreathShape pacing={exercise.pacing} />
+        <p>{exercise.summary}</p>
+        {exercise.strongWarning && <span className="tag">Read the warning first</span>}
       </Link>
     </li>
   )
 }
 
 interface Props {
-  customPatterns: CustomPattern[]
-  last?: HistoryEntry
+  customExercises: CustomExercise[]
+  goal?: Goal
+  onGoal: (goal?: Goal) => void
   badLink?: boolean
+  /** The exercise of the last session, or the one for beginners. */
+  quick: { route: ExerciseRoute; plan: Plan; again: boolean }
+  onStart: () => void
 }
 
-export function HomeView({ customPatterns, last, badLink }: Props) {
-  const [goal, setGoal] = useState<Goal | "all">("all")
-  const shown = patterns.filter((pattern) => goal === "all" || pattern.goals.includes(goal))
+export function HomeView({ customExercises, goal, onGoal, badLink, quick, onStart }: Props) {
+  const shown = exercises.filter((exercise) => !goal || exercise.goals.includes(goal))
+  const { exercise } = quick.route
+  const minutes = formatDuration(buildTimeline(exercise.pacing, quick.plan).total / 1000)
 
   return (
     <main>
       {badLink && (
         <p className="note" role="status">
-          That link does not match a pattern. Choose one here.
+          That link does not match an exercise. Choose one here.
         </p>
       )}
       <div className="intro">
-        <Heading focus={false}>Breathwork</Heading>
-        <p>Choose a pattern and a length, then follow the circle. You can also close your eyes and follow the sound.</p>
-        {last && (
-          <p>
-            <Link className="button" to={last.link}>
-              Do the last one again: {last.name}, {formatClock(last.seconds)}
-            </Link>
-          </p>
-        )}
+        <Heading focus={false}>Guided breathing exercises</Heading>
+        <p>Follow the circle, or close your eyes and follow the sound of a slow breath.</p>
       </div>
 
-      <section aria-labelledby="patterns-title">
+      <section className="panel quick" aria-labelledby="quick-title">
+        <div>
+          <h2 id="quick-title">{quick.again ? "Do your last exercise again" : "New here? Start with this one"}</h2>
+          <p>
+            <Link to={exerciseLink(quick.route, quick.plan)}>{exercise.name}</Link>, {minutes}
+          </p>
+        </div>
+        {exercise.strongWarning && <StrongWarning text={exercise.strongWarning} />}
+        <button
+          className="button primary"
+          onClick={onStart}
+          aria-describedby={exercise.strongWarning ? STRONG_WARNING_ID : undefined}
+        >
+          Start
+        </button>
+      </section>
+
+      <section aria-labelledby="exercises-title">
         <div className="section-title">
-          <h2 id="patterns-title">Patterns</h2>
+          <h2 id="exercises-title">All exercises</h2>
           <span aria-live="polite">
             {shown.length}
             <span className="sr-only"> shown</span>
@@ -71,50 +85,35 @@ export function HomeView({ customPatterns, last, badLink }: Props) {
         <Choices
           legend="What do you want?"
           hideLegend
-          options={goalOptions as readonly { value: Goal | "all"; label: string }[]}
-          value={goal}
-          onChange={setGoal}
+          options={goalOptions}
+          value={goal ?? "all"}
+          onChange={(value) => onGoal(value === "all" ? undefined : value)}
         />
         <ul className="cards">
-          {shown.map((pattern) => (
-            <PatternCard key={pattern.id} pattern={pattern} />
+          {shown.map((item) => (
+            <ExerciseCard key={item.id} exercise={item} />
           ))}
         </ul>
       </section>
 
       <section aria-labelledby="custom-title">
         <div className="section-title">
-          <h2 id="custom-title">Your patterns</h2>
-          <span>{customPatterns.length}</span>
+          <h2 id="custom-title">Your exercises</h2>
+          <span>{customExercises.length}</span>
         </div>
-        {customPatterns.length > 0 && (
+        {customExercises.length > 0 && (
           <ul className="cards">
-            {customPatterns.map((custom) => (
-              <PatternCard key={custom.name + customTiming(custom)} pattern={customToPattern(custom)} custom={custom} />
+            {customExercises.map((custom) => (
+              <ExerciseCard key={custom.name + customTiming(custom)} exercise={customToExercise(custom)} custom={custom} />
             ))}
           </ul>
         )}
         <Link className="button" to="?view=new">
-          Make a pattern
+          Make an exercise
         </Link>
       </section>
 
       <SafetyNote />
-
-      <section className="prose" aria-labelledby="about-title">
-        <h2 id="about-title">What to expect</h2>
-        <p>
-          A 2023 review of 12 trials with 785 adults found that breathwork lowered self-reported stress by a small to
-          medium amount. The authors ask for caution, because most of the trials had a moderate risk of bias. A few people
-          feel more anxious when they focus on their breath. If that happens to you, stop.
-        </p>
-        <SourceList items={[sources.metaAnalysis, sources.nccih]} />
-        <h2>Privacy</h2>
-        <p>
-          Your settings, patterns and history stay in this browser. There is no account and no tracking. After the first
-          visit, the page also works offline.
-        </p>
-      </section>
     </main>
   )
 }

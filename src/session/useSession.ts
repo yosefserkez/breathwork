@@ -44,6 +44,7 @@ const same = (a: Snapshot, b: Snapshot) => (Object.keys(a) as (keyof Snapshot)[]
 /** Follows a started clock and keeps the sound, vibration, wake lock and screen reader text in step with it. */
 export function useSession(clock: SessionClock, player: CuePlayer, settings: Settings, onFinish: () => void) {
   const [snapshot, setSnapshot] = useState(() => read(clock, player, false))
+  const { sound, cueVolume, noiseVolume } = settings
   const latest = useRef({ settings, onFinish })
   const announcedStep = useRef(-1)
 
@@ -82,8 +83,8 @@ export function useSession(clock: SessionClock, player: CuePlayer, settings: Set
   }, [clock, player, refresh])
 
   useEffect(() => {
-    player.configure(settings)
-  }, [player, settings])
+    player.configure({ sound, cueVolume, noiseVolume })
+  }, [player, sound, cueVolume, noiseVolume])
 
   const running = snapshot.status === "running"
   useEffect(() => {

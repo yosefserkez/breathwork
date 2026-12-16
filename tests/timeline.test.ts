@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
-import { findPattern } from "../src/data/patterns"
+import { findExercise } from "../src/data/exercises"
 import { lungLevel } from "../src/engine/lungs"
 import { buildTimeline, stepIndexAt } from "../src/engine/timeline"
 import type { CyclePacing } from "../src/engine/types"
 
-const pacing = (id: string) => findPattern(id)!.pacing
+const pacing = (id: string) => findExercise(id)!.pacing
 const phases = (timeline: ReturnType<typeof buildTimeline>) => timeline.steps.map((step) => step.phase)
 
 describe("cycle pacing", () => {

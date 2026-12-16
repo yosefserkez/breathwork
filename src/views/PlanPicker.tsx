@@ -1,4 +1,4 @@
-import type { Pattern } from "../data/patterns"
+import type { Exercise } from "../data/exercises"
 import { formatDuration, plural } from "../engine/format"
 import { buildTimeline, MAX_BREATHS, MAX_MINUTES } from "../engine/timeline"
 import type { Plan } from "../engine/types"
@@ -8,23 +8,23 @@ import { NumberField } from "../ui/NumberField"
 const minuteOptions = [1, 3, 5, 10, 20].map((value) => ({ value, label: `${value} min` }))
 const breathOptions = [6, 10, 20, 40].map((value) => ({ value, label: String(value) }))
 
-function summary(pattern: Pattern, plan: Plan): string {
-  const timeline = buildTimeline(pattern.pacing, plan)
+function summary(exercise: Exercise, plan: Plan): string {
+  const timeline = buildTimeline(exercise.pacing, plan)
   const time = formatDuration(timeline.total / 1000)
-  if (pattern.pacing.type === "rounds") {
+  if (exercise.pacing.type === "rounds") {
     return `${time}: ${plural(timeline.rounds, "round")} of ${plural(timeline.breaths, "breath")}.`
   }
   return `${time}, ${plural(timeline.breaths, "breath")}. The session always ends with a full cycle.`
 }
 
 interface Props {
-  pattern: Pattern
+  exercise: Exercise
   plan: Plan
   onChange: (plan: Plan) => void
 }
 
-export function PlanPicker({ pattern, plan, onChange }: Props) {
-  const { pacing } = pattern
+export function PlanPicker({ exercise, plan, onChange }: Props) {
+  const { pacing } = exercise
   return (
     <div className="stack">
       {pacing.type === "rounds" && plan.unit === "rounds" ? (
@@ -100,7 +100,7 @@ export function PlanPicker({ pattern, plan, onChange }: Props) {
         </>
       )}
       <p className="help" aria-live="polite">
-        {summary(pattern, plan)}
+        {summary(exercise, plan)}
       </p>
     </div>
   )

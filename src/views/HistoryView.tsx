@@ -18,9 +18,6 @@ export function HistoryView() {
 
   return (
     <main>
-      <Link className="back" to="">
-        All patterns
-      </Link>
       <div className="intro">
         <Heading>History</Heading>
         {entries.length === 0 ? (
@@ -28,11 +25,17 @@ export function HistoryView() {
         ) : (
           <p>
             Last 7 days: {plural(week.length, "session")}, {total(week)}. All time: {plural(entries.length, "session")},{" "}
-            {total(entries)}. The list stays in this browser.
+            {total(entries)}. Choose one to do it again. The list stays in this browser.
           </p>
         )}
       </div>
-      {entries.length > 0 && (
+      {entries.length === 0 ? (
+        <div>
+          <Link className="button primary" to="">
+            Choose an exercise
+          </Link>
+        </div>
+      ) : (
         <>
           <ul className="history">
             {entries.slice(0, limit).map((entry) => (

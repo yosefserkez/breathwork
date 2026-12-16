@@ -2,15 +2,15 @@ import { useState } from "react"
 import {
   customCounts,
   customLimits,
-  customToPattern,
+  customToExercise,
   MAX_NAME_LENGTH,
   parseCustom,
-  type CustomPattern,
+  type CustomExercise,
 } from "../data/custom"
 import { Heading } from "../ui/Heading"
-import { Link } from "../ui/Link"
+import { BackLink } from "../ui/BackLink"
 import { NumberField } from "../ui/NumberField"
-import { PatternShape } from "../ui/PatternShape"
+import { BreathShape } from "../ui/BreathShape"
 
 const labels = {
   in: "Breathe in",
@@ -19,16 +19,14 @@ const labels = {
   holdEmpty: "Hold, lungs empty",
 }
 
-export function CustomView({ onSave }: { onSave: (custom: CustomPattern) => void }) {
-  const [draft, setDraft] = useState<CustomPattern>({ name: "", in: 4, holdFull: 2, out: 6, holdEmpty: 0 })
-  const pattern = customToPattern(draft)
+export function CustomView({ onSave }: { onSave: (custom: CustomExercise) => void }) {
+  const [draft, setDraft] = useState<CustomExercise>({ name: "", in: 4, holdFull: 2, out: 6, holdEmpty: 0 })
+  const exercise = customToExercise(draft)
   return (
     <main>
-      <Link className="back" to="">
-        All patterns
-      </Link>
+      <BackLink />
       <div className="intro">
-        <Heading>Make a pattern</Heading>
+        <Heading>Make an exercise</Heading>
         <p>Set the seconds for each part. Use 0 to leave out a hold.</p>
       </div>
       <form
@@ -39,14 +37,14 @@ export function CustomView({ onSave }: { onSave: (custom: CustomPattern) => void
           if (custom) onSave(custom)
         }}
       >
-        <PatternShape pacing={pattern.pacing} />
+        <BreathShape pacing={exercise.pacing} />
         <div className="field wide">
           <label htmlFor="custom-name">Name</label>
           <input
             id="custom-name"
             type="text"
             maxLength={MAX_NAME_LENGTH}
-            placeholder="My pattern"
+            placeholder="My exercise"
             value={draft.name}
             onChange={(event) => setDraft({ ...draft, name: event.target.value })}
           />
@@ -63,13 +61,13 @@ export function CustomView({ onSave }: { onSave: (custom: CustomPattern) => void
             />
           ))}
         </div>
-        {pattern.strongWarning && (
+        {exercise.strongWarning && (
           <p className="warning" role="status">
-            <strong>Warning.</strong> {pattern.strongWarning}
+            <strong>Warning.</strong> {exercise.strongWarning}
           </p>
         )}
         <div>
-          <button className="button primary">Save pattern</button>
+          <button className="button primary">Save exercise</button>
         </div>
       </form>
     </main>

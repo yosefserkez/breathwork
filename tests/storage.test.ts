@@ -10,7 +10,7 @@ import {
   saveSettings,
 } from "../src/storage/store"
 
-const entry = { at: 1, name: "Box breathing", link: "?p=box", seconds: 300, finished: true }
+const entry = { at: 1, name: "Box breathing", link: "?exercise=box", seconds: 300, finished: true }
 
 function stubStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial))
@@ -38,7 +38,7 @@ describe("stored data", () => {
     expect(parseHistory({ length: 1 })).toEqual([])
   })
 
-  it("drops broken custom patterns", () => {
+  it("drops broken custom exercises", () => {
     const good = { name: "Mine", in: 4, holdFull: 0, out: 6, holdEmpty: 0 }
     expect(parseCustomList([good, { ...good, in: 0 }, { ...good, out: null }, "x"])).toEqual([good])
   })

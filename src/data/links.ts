@@ -1,22 +1,37 @@
 import type { Plan } from "../engine/types"
-import { CUSTOM_ID, customCounts, customTiming, customToPattern, parseCustom, type CustomPattern } from "./custom"
-import { findPattern, type Pattern } from "./patterns"
+import { CUSTOM_ID, customCounts, customTiming, customToExercise, parseCustom, type CustomExercise } from "./custom"
+import { findExercise, goals, type Exercise, type Goal } from "./exercises"
 import { validPlan } from "./plans"
 
-export type Route =
-  | { view: "home"; badLink?: boolean }
-  | { view: "history" }
-  | { view: "new" }
-  | { view: "pattern"; pattern: Pattern; custom?: CustomPattern; plan?: Plan }
+export interface ExerciseRoute {
+  view: "exercise"
+  exercise: Exercise
+  custom?: CustomExercise
+  plan?: Plan
+}
 
-/** Reads the address, such as "?p=box&min=5". The address can come from anyone, so every value is checked. */
+export type Route =
+  | { view: "home"; goal?: Goal; badLink?: boolean }
+  | { view: "history" | "about" | "new" }
+  /** `back` is the exercise that the person came from. */
+  | { view: "settings"; back?: ExerciseRoute }
+  | ExerciseRoute
+
+/** Reads the address, such as "?exercise=box&min=5". The address can come from anyone, so every value is checked. */
 export function parseRoute(search: string): Route {
   const params = new URLSearchParams(search)
   const view = params.get("view")
-  if (view === "history" || view === "new") return { view }
+  if (view === "history" || view === "about" || view === "new") return { view }
+  if (view === "settings") {
+    const back = parseRoute(params.get("back") ?? "")
+    return back.view === "exercise" ? { view, back } : { view }
+  }
 
-  const id = params.get("p")
-  if (id === null) return { view: "home" }
+  const id = params.get("exercise")
+  if (id === null) {
+    const goal = goals.find((value) => value === params.get("goal"))
+    return goal ? { view: "home", goal } : { view: "home" }
+  }
 
   if (id === CUSTOM_ID) {
     const numbers = (params.get("s") ?? "").split("-").map((part) => (part === "" ? NaN : Number(part)))
@@ -24,25 +39,28 @@ export function parseRoute(search: string): Route {
     const counts = Object.fromEntries(customCounts.map((count, i) => [count, numbers[i]]))
     const custom = parseCustom({ ...counts, name: params.get("name") ?? "" })
     if (!custom) return { view: "home", badLink: true }
-    const pattern = customToPattern(custom)
-    return { view: "pattern", pattern, custom, plan: parsePlan(pattern, params) }
+    const exercise = customToExercise(custom)
+    return { view: "exercise", exercise, custom, plan: parsePlan(exercise, params) }
   }
 
-  const pattern = findPattern(id)
-  if (!pattern) return { view: "home", badLink: true }
-  return { view: "pattern", pattern, plan: parsePlan(pattern, params) }
+  const exercise = findExercise(id)
+  if (!exercise) return { view: "home", badLink: true }
+  return { view: "exercise", exercise, plan: parsePlan(exercise, params) }
 }
 
-function parsePlan(pattern: Pattern, params: URLSearchParams): Plan | undefined {
+function parsePlan(exercise: Exercise, params: URLSearchParams): Plan | undefined {
   const read = (name: string) => Number(params.get(name))
-  if (params.has("min")) return validPlan(pattern, { unit: "minutes", value: read("min") })
-  if (params.has("breaths")) return validPlan(pattern, { unit: "breaths", value: read("breaths") })
-  if (params.has("rounds")) return validPlan(pattern, { unit: "rounds", value: read("rounds"), holdSeconds: read("hold") })
+  if (params.has("min")) return validPlan(exercise, { unit: "minutes", value: read("min") })
+  if (params.has("breaths")) return validPlan(exercise, { unit: "breaths", value: read("breaths") })
+  if (params.has("rounds")) return validPlan(exercise, { unit: "rounds", value: read("rounds"), holdSeconds: read("hold") })
 }
 
-/** Makes the query string for a pattern and, optionally, a length. */
-export function patternLink(target: { pattern: Pattern; custom?: CustomPattern }, plan?: Plan): string {
-  const params = new URLSearchParams({ p: target.pattern.id })
+/** Address of the settings, with a way back to an exercise. */
+export const settingsLink = (back: string) => `?${new URLSearchParams({ view: "settings", back })}`
+
+/** Makes the query string for an exercise and, optionally, a length. */
+export function exerciseLink(target: { exercise: Exercise; custom?: CustomExercise }, plan?: Plan): string {
+  const params = new URLSearchParams({ exercise: target.exercise.id })
   if (target.custom) {
     params.set("s", customTiming(target.custom))
     params.set("name", target.custom.name)

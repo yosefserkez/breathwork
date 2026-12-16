@@ -1,7 +1,7 @@
 /** One thing to do with the breath. `sip` is a short second inhale on top of the first. */
 export type Phase = "in" | "sip" | "hold-full" | "out" | "hold-empty" | "rest"
 
-export interface PatternStep {
+export interface BreathStep {
   phase: Phase
   seconds: number
   /** Extra instruction for this step, such as "left nostril". */
@@ -11,18 +11,18 @@ export interface PatternStep {
 /** A short sequence that repeats for the whole session, such as 4 in, 4 hold, 4 out, 4 hold. */
 export interface CyclePacing {
   type: "cycle"
-  steps: PatternStep[]
+  steps: BreathStep[]
 }
 
 /** Blocks of quick breaths. Each block ends with a hold, a rest, or both. */
 export interface RoundsPacing {
   type: "rounds"
   breathsPerRound: number
-  breath: PatternStep[]
+  breath: BreathStep[]
   /** Hold after the last exhale of the round. The person chooses the length. */
   hold?: { defaultSeconds: number; options: number[] }
   /** Steps after the hold, before the next round. */
-  after: PatternStep[]
+  after: BreathStep[]
   defaultRounds: number
   maxRounds: number
 }

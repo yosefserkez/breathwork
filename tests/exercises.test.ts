@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { CUSTOM_ID } from "../src/data/custom"
 import { defaultPlan } from "../src/data/plans"
-import { patterns } from "../src/data/patterns"
+import { exercises } from "../src/data/exercises"
 import { sources } from "../src/data/sources"
 import { buildTimeline } from "../src/engine/timeline"
 
-it("has a unique id for each pattern", () => {
-  const ids = patterns.map((pattern) => pattern.id)
+it("has a unique id for each exercise", () => {
+  const ids = exercises.map((exercise) => exercise.id)
   expect(new Set(ids).size).toBe(ids.length)
   expect(ids).not.toContain(CUSTOM_ID)
 })
@@ -15,17 +15,17 @@ it("has an https link for each source", () => {
   for (const source of Object.values(sources)) expect(source.url).toMatch(/^https:\/\//)
 })
 
-describe.each(patterns)("$name", (pattern) => {
-  const { pacing } = pattern
+describe.each(exercises)("$name", (exercise) => {
+  const { pacing } = exercise
   const steps = pacing.type === "cycle" ? pacing.steps : [...pacing.breath, ...pacing.after]
 
   it("has full text and at least one source and goal", () => {
-    for (const text of [pattern.summary, pattern.about, pattern.feels, pattern.avoid, pattern.evidence]) {
+    for (const text of [exercise.summary, exercise.about, exercise.feels, exercise.avoid, exercise.evidence]) {
       expect(text.length).toBeGreaterThan(20)
     }
-    expect(pattern.howTo.length).toBeGreaterThanOrEqual(3)
-    expect(pattern.sourceIds.length).toBeGreaterThan(0)
-    expect(pattern.goals.length).toBeGreaterThan(0)
+    expect(exercise.howTo.length).toBeGreaterThanOrEqual(3)
+    expect(exercise.sourceIds.length).toBeGreaterThan(0)
+    expect(exercise.goals.length).toBeGreaterThan(0)
   })
 
   it("has steps longer than zero, with an inhale and an exhale", () => {
@@ -36,7 +36,7 @@ describe.each(patterns)("$name", (pattern) => {
   })
 
   it("has a default session of 1 to 15 minutes", () => {
-    const minutes = buildTimeline(pacing, defaultPlan(pattern)).total / 60_000
+    const minutes = buildTimeline(pacing, defaultPlan(exercise)).total / 60_000
     expect(minutes).toBeGreaterThan(1)
     expect(minutes).toBeLessThan(15)
   })
@@ -44,6 +44,6 @@ describe.each(patterns)("$name", (pattern) => {
   it("has a strong warning if it is fast or has a long hold", () => {
     const fast = pacing.type === "rounds"
     const longHold = steps.some((step) => step.phase.startsWith("hold") && step.seconds >= 15)
-    if (fast || longHold) expect(pattern.strongWarning).toBeTruthy()
+    if (fast || longHold) expect(exercise.strongWarning).toBeTruthy()
   })
 })

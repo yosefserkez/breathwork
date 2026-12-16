@@ -1,11 +1,11 @@
-import type { PatternStep, Timeline, TimelineStep } from "./types"
+import type { BreathStep, Timeline, TimelineStep } from "./types"
 
 /** How full the lungs are after a first inhale when a second sip follows. */
 const BEFORE_SIP = 0.8
 const REST_LEVEL = 0.3
 
 /** Lung level at the start and the end of a step: 0 is empty and 1 is full. */
-export function lungRange(phase: TimelineStep["phase"], next?: PatternStep["phase"] | "ready"): [number, number] {
+export function lungRange(phase: TimelineStep["phase"], next?: BreathStep["phase"] | "ready"): [number, number] {
   switch (phase) {
     case "in":
       return [0, next === "sip" ? BEFORE_SIP : 1]

@@ -1,7 +1,8 @@
-import { parseCustom, type CustomPattern } from "../data/custom"
+import { parseCustom, type CustomExercise } from "../data/custom"
 import type { Plan } from "../engine/types"
 
-export type SoundMode = "tones" | "voice" | "off"
+/** "voice" also plays the breath, at a lower volume. */
+export type SoundMode = "breath" | "voice" | "off"
 
 export interface Settings {
   sound: SoundMode
@@ -11,7 +12,7 @@ export interface Settings {
   noiseVolume: number
   vibrate: boolean
   readySeconds: number
-  /** Last length used for each pattern id. Check an entry with validPlan before use. */
+  /** Last length used for each exercise id. Check an entry with validPlan before use. */
   plans: Record<string, Plan>
 }
 
@@ -19,7 +20,7 @@ export interface HistoryEntry {
   /** Time of the end of the session, in milliseconds since 1970. */
   at: number
   name: string
-  /** Address of the pattern and length, such as "?p=box&min=5". */
+  /** Address of the exercise and length, such as "?exercise=box&min=5". */
   link: string
   seconds: number
   finished: boolean
@@ -27,7 +28,7 @@ export interface HistoryEntry {
 
 export const readyOptions = [0, 3, 5, 10]
 export const defaultSettings: Settings = {
-  sound: "tones",
+  sound: "breath",
   cueVolume: 0.6,
   noiseVolume: 0,
   vibrate: false,
@@ -48,7 +49,7 @@ export function parseSettings(input: unknown): Settings {
   if (!isRecord(input)) return { ...defaultSettings }
   const d = defaultSettings
   return {
-    sound: input.sound === "tones" || input.sound === "voice" || input.sound === "off" ? input.sound : d.sound,
+    sound: input.sound === "breath" || input.sound === "voice" || input.sound === "off" ? input.sound : d.sound,
     cueVolume: isVolume(input.cueVolume) ? input.cueVolume : d.cueVolume,
     noiseVolume: isVolume(input.noiseVolume) ? input.noiseVolume : d.noiseVolume,
     vibrate: typeof input.vibrate === "boolean" ? input.vibrate : d.vibrate,
@@ -75,7 +76,7 @@ export function parseHistory(input: unknown): HistoryEntry[] {
     .slice(0, MAX_HISTORY)
 }
 
-export const parseCustomList = (input: unknown): CustomPattern[] =>
+export const parseCustomList = (input: unknown): CustomExercise[] =>
   Array.isArray(input) ? input.map(parseCustom).filter((custom) => custom !== null) : []
 
 /** All tools on the site share one origin, so every key starts with the name of this one. */
@@ -108,5 +109,5 @@ export const clearHistory = () => write("history", [])
 export const addToHistory = (entry: HistoryEntry) =>
   write("history", [entry, ...loadHistory()].slice(0, MAX_HISTORY))
 
-export const loadCustomPatterns = () => parseCustomList(read("patterns"))
-export const saveCustomPatterns = (list: CustomPattern[]) => write("patterns", list)
+export const loadCustomExercises = () => parseCustomList(read("exercises"))
+export const saveCustomExercises = (list: CustomExercise[]) => write("exercises", list)

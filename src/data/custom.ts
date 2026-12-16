@@ -1,7 +1,7 @@
-import type { Pattern } from "./patterns"
+import type { Exercise } from "./exercises"
 
-/** A pattern that the person made. All times are in seconds. */
-export interface CustomPattern {
+/** An exercise that the person made. All times are in seconds. */
+export interface CustomExercise {
   name: string
   in: number
   holdFull: number
@@ -22,11 +22,11 @@ type Count = keyof typeof customLimits
 export const customCounts = Object.keys(customLimits) as Count[]
 
 /** Checks data from a link, a form or storage. Returns null when a value is missing or out of range. */
-export function parseCustom(input: unknown): CustomPattern | null {
+export function parseCustom(input: unknown): CustomExercise | null {
   if (typeof input !== "object" || input === null) return null
   const record = input as Record<string, unknown>
   const name = typeof record.name === "string" ? record.name.trim().slice(0, MAX_NAME_LENGTH) : ""
-  const result: CustomPattern = { name: name || "My pattern", in: 0, holdFull: 0, out: 0, holdEmpty: 0 }
+  const result: CustomExercise = { name: name || "My exercise", in: 0, holdFull: 0, out: 0, holdEmpty: 0 }
   for (const count of customCounts) {
     const value = record[count]
     if (typeof value !== "number" || !Number.isFinite(value)) return null
@@ -37,24 +37,24 @@ export function parseCustom(input: unknown): CustomPattern | null {
   return result
 }
 
-export const customTiming = (custom: CustomPattern) =>
+export const customTiming = (custom: CustomExercise) =>
   [custom.in, custom.holdFull, custom.out, custom.holdEmpty].join("-")
 
-export const sameCustom = (a: CustomPattern, b: CustomPattern) => a.name === b.name && customTiming(a) === customTiming(b)
+export const sameCustom = (a: CustomExercise, b: CustomExercise) => a.name === b.name && customTiming(a) === customTiming(b)
 
-function warningFor(custom: CustomPattern): string | undefined {
+function warningFor(custom: CustomExercise): string | undefined {
   const safety = "You can faint. Sit or lie down. Never do this in or near water or while you drive."
-  if (custom.holdFull >= 15 || custom.holdEmpty >= 15) return `This pattern has a long hold. ${safety}`
-  if (custom.in + custom.holdFull + custom.out + custom.holdEmpty < 4) return `This pattern is fast. ${safety}`
+  if (custom.holdFull >= 15 || custom.holdEmpty >= 15) return `This exercise has a long hold. ${safety}`
+  if (custom.in + custom.holdFull + custom.out + custom.holdEmpty < 4) return `This exercise is fast. ${safety}`
 }
 
-export function customToPattern(custom: CustomPattern): Pattern {
+export function customToExercise(custom: CustomExercise): Exercise {
   return {
     id: CUSTOM_ID,
     name: custom.name,
     goals: [],
     timing: customTiming(custom),
-    summary: "A custom pattern.",
+    summary: "A custom exercise.",
     pacing: {
       type: "cycle",
       steps: [
@@ -65,7 +65,7 @@ export function customToPattern(custom: CustomPattern): Pattern {
       ],
     },
     defaultMinutes: 5,
-    about: "A custom pattern. Make the counts shorter if you have to strain.",
+    about: "A custom exercise. Make the counts shorter if you have to strain.",
     howTo: [],
     feels: "",
     avoid:

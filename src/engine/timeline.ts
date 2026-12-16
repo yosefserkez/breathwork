@@ -1,10 +1,10 @@
-import type { CyclePacing, Pacing, PatternStep, Plan, Timeline, TimelineStep } from "./types"
+import type { CyclePacing, Pacing, BreathStep, Plan, Timeline, TimelineStep } from "./types"
 
 export const MAX_MINUTES = 60
 export const MAX_BREATHS = 500
 
 const ms = (seconds: number) => Math.round(seconds * 1000)
-const sum = (steps: PatternStep[]) => steps.reduce((total, step) => total + ms(step.seconds), 0)
+const sum = (steps: BreathStep[]) => steps.reduce((total, step) => total + ms(step.seconds), 0)
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
 /** Number of breaths in one cycle. Alternate nostril breathing has two. */
@@ -21,8 +21,8 @@ export function cycleCount(pacing: CyclePacing, plan: Plan): number {
 }
 
 /**
- * Turns a pattern and a plan into a flat list of steps with exact start and end times.
- * Everything else in the app reads this list, so it is the only place that knows the rules of a pattern.
+ * Turns an exercise and a plan into a flat list of steps with exact start and end times.
+ * Everything else in the app reads this list, so it is the only place that knows the rules of an exercise.
  * Steps of zero length are left out.
  */
 export function buildTimeline(pacing: Pacing, plan: Plan, readySeconds = 0): Timeline {
