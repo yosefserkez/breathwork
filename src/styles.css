@@ -1,0 +1,597 @@
+:root {
+  --page: #fff;
+  --text: #111;
+  --muted: #4b5563;
+  --line: #e5e7eb;
+  --line-strong: #6b7280;
+  --fill: #f3f4f6;
+  --fill-hover: #e5e7eb;
+  --accent: #0f766e;
+  --accent-soft: #ccebe6;
+  --warning-fill: #fef3c7;
+  --warning-text: #713f12;
+  --space: 2rem;
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: var(--text);
+  background: var(--page);
+}
+:root[data-theme="dark"] {
+  --page: #121212;
+  --text: #ededed;
+  --muted: #a8adb5;
+  --line: #2e3033;
+  --line-strong: #8b9099;
+  --fill: #222427;
+  --fill-hover: #2e3135;
+  --accent: #5ebfb3;
+  --accent-soft: #1d4a45;
+  --warning-fill: #3a2d0c;
+  --warning-text: #fde68a;
+  color-scheme: dark;
+}
+/* The site that hosts this tool adds a white footer. This makes it fit the dark theme. */
+:root[data-theme="dark"] tools-footer {
+  filter: invert(0.93) hue-rotate(180deg);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+#root,
+.app,
+.app > main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  outline: none;
+}
+h2 {
+  font-size: 1rem;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 var(--space);
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.header nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 300;
+}
+.header nav a {
+  text-decoration: none;
+}
+.header nav a:hover {
+  text-decoration: underline;
+}
+.header .owner {
+  font-weight: 700;
+}
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  display: block;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Controls */
+.button,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--fill);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover,
+.icon-button:hover {
+  background: var(--fill-hover);
+}
+.icon-button {
+  width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+}
+.button.square {
+  width: 2.75rem;
+  padding: 0;
+}
+.button.primary {
+  min-width: 7rem;
+  background: var(--text);
+  color: var(--page);
+}
+.button.primary:hover {
+  opacity: 0.85;
+}
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  font-weight: 600;
+  cursor: pointer;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.choices legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+.choices > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.choices label {
+  position: relative;
+  cursor: pointer;
+}
+.choices input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.choices span {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: var(--fill);
+}
+.choices label:hover span {
+  background: var(--fill-hover);
+}
+.choices input:checked + span {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.choices input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.field input {
+  width: 5rem;
+  min-height: 2.5rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  background: var(--page);
+}
+.field.wide input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  max-width: 20rem;
+}
+form .row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem 2rem;
+}
+form .row .field {
+  justify-content: space-between;
+}
+.volume {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+.volume input {
+  accent-color: var(--accent);
+  min-width: 0;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+}
+.check input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--accent);
+}
+summary {
+  padding: 0.5rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Text blocks */
+.help {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.note,
+.warning {
+  max-width: 42rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.warning {
+  border-color: transparent;
+  background: var(--warning-fill);
+  color: var(--warning-text);
+}
+.prose,
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 42rem;
+}
+.prose h2:not(:first-child),
+.prose .note {
+  margin-top: 1rem;
+}
+.prose ol {
+  padding-left: 1.25rem;
+}
+.prose li + li {
+  margin-top: 0.25rem;
+}
+.sources {
+  list-style: none;
+  font-size: 0.875rem;
+}
+.sources span {
+  color: var(--muted);
+}
+
+/* Lists of patterns and sessions */
+main {
+  gap: 2rem;
+  padding: 1.5rem var(--space) 2.5rem;
+}
+.section-title {
+  display: flex;
+  margin-bottom: 0.5rem;
+}
+.section-title span {
+  color: var(--muted);
+  font-weight: 300;
+}
+.section-title h2 {
+  margin-right: 0.5rem;
+  padding-right: 0.5rem;
+  border-right: 1px solid var(--line);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  text-decoration: none;
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.card h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.card p {
+  font-size: 0.875rem;
+}
+.timing {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tag {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--warning-fill);
+  color: var(--warning-text);
+  font-size: 0.75rem;
+}
+.shape {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+}
+.shape path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.history {
+  list-style: none;
+  max-width: 48rem;
+}
+.history li {
+  display: grid;
+  grid-template-columns: 2fr 4rem 7rem 2fr;
+  gap: 0.25rem 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.history a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.history time {
+  color: var(--muted);
+}
+
+/* Pattern */
+.back {
+  align-self: flex-start;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.pattern {
+  gap: 1.25rem;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 42rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+@media (min-width: 64rem) {
+  .app > .pattern {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 42rem);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 3rem;
+    align-items: start;
+  }
+  .pattern .back {
+    grid-column: 1 / -1;
+  }
+  .pattern .panel {
+    grid-row: 2 / span 2;
+  }
+  .pattern .intro,
+  .pattern .prose {
+    grid-column: 2;
+  }
+}
+
+/* Session. The guide takes the space that is left, so the controls stay on the screen. */
+.app > .session {
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-block: 1rem;
+}
+.guide {
+  width: min(100%, 30rem, calc(100svh - 24rem));
+  min-width: 11rem;
+  aspect-ratio: 1;
+}
+.guide circle {
+  fill: none;
+}
+.guide .ring-track {
+  stroke: var(--line);
+  stroke-width: 5;
+}
+.guide .ring {
+  stroke: var(--accent);
+  stroke-width: 5;
+}
+.guide .ring-gap {
+  stroke: var(--page);
+  stroke-width: 3;
+}
+.guide .lungs {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.guide[data-phase="hold-full"] .lungs,
+.guide[data-phase="hold-empty"] .lungs {
+  stroke-width: 3;
+}
+.guide text {
+  fill: var(--text);
+  text-anchor: middle;
+}
+.guide-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.guide-note {
+  font-size: 8.5px;
+}
+.guide-count {
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.session-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(100%, 26rem);
+}
+.session-side .row {
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+.next {
+  text-align: center;
+}
+progress {
+  width: 100%;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--line);
+  appearance: none;
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.session-count {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.keys {
+  text-align: center;
+}
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+.finish {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 1rem !important;
+}
+.finish .row {
+  justify-content: center;
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --space: 1rem;
+  }
+  .header nav {
+    font-size: 1.0625rem;
+    column-gap: 0.375rem;
+  }
+  .history li {
+    grid-template-columns: 1fr auto;
+  }
+  .history time {
+    grid-row: 2;
+    grid-column: 1;
+  }
+}
+/* A phone on its side */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .app > .session {
+    flex-direction: row;
+    gap: 2rem;
+  }
+  .guide {
+    width: calc(100svh - 10rem);
+    flex: none;
+  }
+}
